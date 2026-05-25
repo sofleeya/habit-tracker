@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Habitual — Habit Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ─── MODALS ─────────────────────────────────────── -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal" id="habit-modal">
+    <div class="modal-header">
+      <h2 id="modal-title">New Habit</h2>
+      <button class="icon-btn" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>Habit Name</label>
+      <input type="text" id="habit-name-input" placeholder="e.g. Morning run, Read 30 min…" maxlength="40"/>
+      <label>Icon (emoji)</label>
+      <div class="emoji-picker" id="emoji-picker">
+        <span class="emoji-opt selected" data-emoji="🏃">🏃</span>
+        <span class="emoji-opt" data-emoji="📚">📚</span>
+        <span class="emoji-opt" data-emoji="💧">💧</span>
+        <span class="emoji-opt" data-emoji="🧘">🧘</span>
+        <span class="emoji-opt" data-emoji="🍎">🍎</span>
+        <span class="emoji-opt" data-emoji="✍️">✍️</span>
+        <span class="emoji-opt" data-emoji="💪">💪</span>
+        <span class="emoji-opt" data-emoji="🎸">🎸</span>
+        <span class="emoji-opt" data-emoji="🧹">🧹</span>
+        <span class="emoji-opt" data-emoji="🛏️">🛏️</span>
+        <span class="emoji-opt" data-emoji="🎯">🎯</span>
+        <span class="emoji-opt" data-emoji="🌿">🌿</span>
+      </div>
+      <label>Color</label>
+      <div class="color-picker" id="color-picker">
+        <span class="color-opt selected" data-color="#F59E0B" style="background:#F59E0B"></span>
+        <span class="color-opt" data-color="#10B981" style="background:#10B981"></span>
+        <span class="color-opt" data-color="#3B82F6" style="background:#3B82F6"></span>
+        <span class="color-opt" data-color="#EC4899" style="background:#EC4899"></span>
+        <span class="color-opt" data-color="#8B5CF6" style="background:#8B5CF6"></span>
+        <span class="color-opt" data-color="#EF4444" style="background:#EF4444"></span>
+        <span class="color-opt" data-color="#06B6D4" style="background:#06B6D4"></span>
+        <span class="color-opt" data-color="#F97316" style="background:#F97316"></span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn-primary" id="modal-save">Save Habit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── APP SHELL ──────────────────────────────────── -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark">H</span>
+      <span class="brand-name">habitual</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="today" onclick="switchView('today', this)">
+        <span class="nav-icon">◈</span> Today
+      </button>
+      <button class="nav-item" data-view="calendar" onclick="switchView('calendar', this)">
+        <span class="nav-icon">◫</span> Calendar
+      </button>
+      <button class="nav-item" data-view="stats" onclick="switchView('stats', this)">
+        <span class="nav-icon">◎</span> Statistics
+      </button>
+    </nav>
+
+    <div class="sidebar-habits" id="sidebar-habits">
+      <div class="sidebar-section-label">MY HABITS</div>
+      <div id="habit-list-sidebar"></div>
+      <button class="add-habit-btn" id="open-add-modal">
+        <span>+</span> Add habit
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+        <span id="theme-icon">☀️</span>
+      </button>
+      <button class="export-btn" id="export-btn" title="Export CSV">
+        <span>↓</span> Export
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+
+    <!-- ── TODAY VIEW ──────────────────────── -->
+    <section class="view active" id="view-today">
+      <header class="view-header">
+        <div>
+          <p class="view-label">DAILY CHECK-IN</p>
+          <h1 class="view-title" id="today-date-title">Monday, 26 May</h1>
+        </div>
+        <div class="header-actions">
+          <div class="motivational-badge" id="motivational-badge">🔥 Keep it up!</div>
+        </div>
+      </header>
+
+      <div class="today-summary" id="today-summary">
+        <div class="summary-card">
+          <span class="summary-num" id="sum-done">0</span>
+          <span class="summary-lbl">Completed</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-card">
+          <span class="summary-num" id="sum-total">0</span>
+          <span class="summary-lbl">Total Habits</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-card">
+          <span class="summary-num" id="sum-pct">0%</span>
+          <span class="summary-lbl">Today's Rate</span>
+        </div>
+        <div class="summary-progress-wrap">
+          <div class="summary-progress-bar">
+            <div class="summary-progress-fill" id="summary-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="habits-grid" id="today-habits-grid">
+        <!-- cards injected here -->
+      </div>
+
+      <div class="empty-state hidden" id="today-empty">
+        <div class="empty-icon">🌱</div>
+        <p>No habits yet. Add your first one!</p>
+        <button class="btn-primary" onclick="openAddModal()">Add a habit</button>
+      </div>
+    </section>
+
+    <!-- ── CALENDAR VIEW ───────────────────── -->
+    <section class="view" id="view-calendar">
+      <header class="view-header">
+        <div>
+          <p class="view-label">MONTHLY OVERVIEW</p>
+          <h1 class="view-title" id="cal-month-title">May 2025</h1>
+        </div>
+        <div class="cal-nav">
+          <button class="icon-btn" id="cal-prev">‹</button>
+          <button class="icon-btn" id="cal-next">›</button>
+        </div>
+      </header>
+
+      <div class="habit-filter-bar" id="habit-filter-bar">
+        <!-- habit filter pills -->
+      </div>
+
+      <div class="calendar-grid-wrap">
+        <div class="cal-weekdays">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+          <span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+
+      <div class="cal-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>All done</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--accent-dim)"></span>Partial</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--surface-2)"></span>None / Future</span>
+      </div>
+    </section>
+
+    <!-- ── STATS VIEW ──────────────────────── -->
+    <section class="view" id="view-stats">
+      <header class="view-header">
+        <div>
+          <p class="view-label">INSIGHTS</p>
+          <h1 class="view-title">Statistics</h1>
+        </div>
+      </header>
+
+      <div class="stats-grid" id="stats-grid">
+        <!-- cards injected -->
+      </div>
+
+      <div class="heatmap-section">
+        <h3 class="section-title">365-Day Heatmap</h3>
+        <div class="heatmap-wrap" id="heatmap"></div>
+      </div>
+
+      <div class="chart-section">
+        <h3 class="section-title">Last 7 Days Completion</h3>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MOBILE HAMBURGER -->
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+
+<script src="app.js"></script>
+</body>
+</html>
